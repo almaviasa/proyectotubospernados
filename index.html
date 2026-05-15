@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Tubos Pernados – Tablero de Proyecto</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit','Trebuchet MS',Arial,sans-serif;background:#f0f4f8;min-height:100vh;color:#1e293b}
+a{color:#1d4ed8;text-decoration:none}select,input,textarea,button{font-family:inherit}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+
+/* TOP BAR */
+#topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 20px;position:sticky;top:0;z-index:50;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.tb-inner{max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.logo-wrap{padding:12px 0;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#ea580c);display:flex;align-items:center;justify-content:center;font-size:20px}
+.logo-name{font-weight:800;font-size:15px;color:#1e293b;line-height:1.2}
+.logo-sub{font-size:10px;color:#94a3b8;letter-spacing:.5px}
+nav{display:flex;gap:2px;flex:1;justify-content:center;overflow-x:auto}
+.tab-btn{padding:10px 16px;border:none;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:#64748b;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s}
+.tab-btn.active{color:#1d4ed8;border-bottom-color:#1d4ed8}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;border-radius:10px;font-size:9px;font-weight:800;padding:1px 5px;margin-left:4px;line-height:1.4}
+.pct-pill{display:flex;align-items:center;gap:7px;background:#f8fafc;border-radius:20px;padding:6px 14px;border:1px solid #e2e8f0;flex-shrink:0}
+.pct-dot{width:8px;height:8px;border-radius:50%}
+.pct-val{font-size:13px;font-weight:700;color:#1e293b}
+.pct-lbl{font-size:11px;color:#94a3b8}
+
+/* LAYOUT */
+#content{max-width:1300px;margin:0 auto;padding:24px 20px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px}
+.card-title{font-weight:700;font-size:15px;color:#1e293b;margin-bottom:16px}
+
+/* METRICS ROW */
+.metric-grid{display:grid;grid-template-columns:210px repeat(5,1fr);gap:16px;margin-bottom:20px}
+.gauge-card{background:#fff;border-radius:16px;padding:18px 10px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;gap:8px}
+.gauge-sub{font-size:11px;color:#94a3b8;text-align:center}
+.metric-card{border-radius:16px;padding:20px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.metric-icon{font-size:28px;margin-bottom:4px}
+.metric-val{font-size:38px;font-weight:800;line-height:1}
+.metric-lbl{font-size:12px;color:#64748b;font-weight:500;margin-top:4px}
+
+/* BUTTONS */
+.btn{padding:9px 20px;background:#1d4ed8;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+.btn:hover{background:#1e40af}
+.btn-sm{padding:5px 12px;background:#dc2626;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer}
+.btn-ghost{padding:7px 14px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;cursor:pointer}
+.btn-weekly{padding:7px 12px;background:linear-gradient(135deg,#1d4ed8,#1e40af);color:#fff;border:none;border-radius:10px;font-size:11px;font-weight:700;cursor:pointer;width:100%}
+.btn-notify-team{width:100%;padding:8px;background:#fef2f2;color:#dc2626;border:1px solid #fca5a5;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:10px}
+
+/* PERSON STATS */
+.person-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.person-card{background:#f8fafc;border-radius:12px;padding:14px;border:2px solid transparent}
+.person-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0}
+.pstat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px}
+.pstat{text-align:center;background:#fff;border-radius:8px;padding:6px 2px}
+.pstat-val{font-size:20px;font-weight:800}
+.pstat-lbl{font-size:9px;color:#94a3b8}
+.prog-bg{background:#e2e8f0;border-radius:6px;overflow:hidden}
+.prog-fill{border-radius:6px;transition:width .5s}
+
+/* OVERDUE */
+.od-section{background:#fef2f2;border-radius:16px;padding:20px;border:1px solid #fca5a5;margin-bottom:20px}
+.od-title{font-weight:700;font-size:14px;color:#dc2626;margin-bottom:12px}
+.od-item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:8px;border:1px solid #fca5a5}
+
+/* PHASE PROGRESS */
+.phase-prog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.phase-prog-row{margin-bottom:0}
+.phase-row-hdr{display:flex;justify-content:space-between;margin-bottom:5px}
+.phase-row-name{font-size:12px;font-weight:600;color:#374151}
+.phase-row-cnt{font-size:11px;color:#94a3b8}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.fsel{padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;background:#fff;outline:none;cursor:pointer}
+
+/* TASK CARDS */
+.task-card{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #e2e8f0;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.05);transition:box-shadow .15s}
+.task-card:hover{box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.task-card.overdue{border-color:#fca5a5;box-shadow:0 0 0 1.5px #ef4444}
+.task-card.soon{border-color:#fcd34d}
+.task-inner{display:flex;align-items:flex-start;gap:8px}
+.task-content{flex:1;min-width:0}
+.task-title{font-size:13px;font-weight:600;color:#1e293b;line-height:1.4;margin-bottom:5px}
+.task-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.task-date{font-size:11px}
+.task-avs{display:flex;flex-shrink:0}
+.prio-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;flex-shrink:0;margin-top:5px}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600;border:1px solid transparent}
+.avatar{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;border:2px solid #fff;flex-shrink:0;font-size:10px}
+
+/* PHASE GROUP */
+.phase-group{margin-bottom:28px}
+.phase-hdr{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:3px solid #e2e8f0}
+.phase-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.phase-title{font-weight:700;font-size:15px;color:#1e293b}
+.phase-badge{font-size:12px;color:#94a3b8;background:#f1f5f9;padding:2px 8px;border-radius:12px}
+
+/* CALENDAR */
+.cal-nav{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.cal-btn{padding:8px 16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;cursor:pointer}
+.cal-month{font-weight:700;font-size:20px;color:#1e293b;min-width:220px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-hdr{text-align:center;font-size:12px;font-weight:700;color:#94a3b8;padding:4px 0}
+.cal-day{min-height:68px;border-radius:8px;padding:6px 7px;cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0;transition:all .15s}
+.cal-day:hover{border-color:#93c5fd;background:#eff6ff}
+.cal-day.sel{background:#eff6ff;border:2px solid #1d4ed8}
+.cal-day.today{background:#fefce8;border:2px solid #f59e0b}
+.cal-day.hod{border-color:#fca5a5}
+.cal-day-num{font-weight:500;font-size:13px;color:#374151;margin-bottom:3px}
+.cal-day.today .cal-day-num{font-weight:800;color:#b45309}
+.cal-chip{font-size:9px;padding:2px 4px;border-radius:3px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* TEAM */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.team-card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:2px solid transparent}
+.team-avatar{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;flex-shrink:0}
+.team-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.team-stat{text-align:center;border-radius:8px;padding:8px 4px}
+.team-stat-val{font-size:22px;font-weight:800}
+.team-stat-lbl{font-size:10px;color:#94a3b8}
+
+/* DOCS */
+.machine-hero{background:linear-gradient(135deg,#1e293b,#334155);border-radius:16px;padding:28px;margin-bottom:20px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:rgba(255,255,255,.1);color:#e2e8f0;font-size:11px;padding:4px 10px;border-radius:12px;font-weight:600}
+.specs-table{width:100%;border-collapse:collapse}
+.specs-th{text-align:left;padding:10px 12px;font-size:11px;font-weight:700;color:#374151;border-bottom:2px solid #e2e8f0;background:#f8fafc}
+.specs-td{padding:9px 12px;font-size:12px;color:#374151;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.invest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.invest-card{background:#f8fafc;border-radius:10px;padding:14px}
+.invest-lbl{font-size:11px;color:#64748b;margin-bottom:6px;line-height:1.4}
+.invest-val{font-size:15px;font-weight:800;color:#1e293b}
+.invest-cur{font-size:10px;color:#94a3b8}
+.upload-area{text-align:center;padding:50px 20px;border:2px dashed #e2e8f0;border-radius:12px;cursor:pointer}
+.upload-area:hover{border-color:#93c5fd}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.media-card{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#f8fafc}
+.media-name{padding:8px 12px;font-size:11px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.media-add{border:2px dashed #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:32px;color:#94a3b8;min-height:120px}
+.media-add:hover{border-color:#93c5fd}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:20px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto}
+.modal-title{font-weight:800;font-size:18px;color:#1e293b;margin-bottom:20px}
+.form-lbl{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:6px}
+.form-inp{width:100%;padding:9px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;background:#f8fafc;font-family:inherit}
+.form-inp:focus{border-color:#93c5fd}
+.form-grp{margin-bottom:14px}
+.ach-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ach-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:700;border:2px solid #e2e8f0;background:#f8fafc;transition:all .15s}
+.color-picker{display:flex;gap:9px;flex-wrap:wrap}
+.color-sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:border .15s}
+.color-sw.active{border-color:#1e293b}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.detail-box{background:#f8fafc;border-radius:10px;padding:12px}
+.detail-lbl{font-size:10px;color:#94a3b8;font-weight:700;margin-bottom:4px}
+.detail-val{font-weight:700;font-size:15px;color:#1e293b}
+.notes-box{background:#fffbeb;border-radius:10px;padding:14px;margin-bottom:16px;border:1px solid #fde68a}
+.notes-lbl{font-size:10px;color:#b45309;font-weight:700;margin-bottom:5px}
+.notes-txt{font-size:13px;color:#374151;line-height:1.5}
+.asgn-list{display:flex;gap:10px;flex-wrap:wrap}
+.asgn-item{display:flex;align-items:center;gap:8px;background:#f8fafc;border-radius:8px;padding:7px 12px;border:1px solid #e2e8f0}
+.asgn-name{font-size:12px;font-weight:700;color:#1e293b}
+.asgn-email{font-size:10px;color:#64748b}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.status-sel{flex:1;padding:8px 12px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;outline:none;background:#fff;font-family:inherit}
+
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr;gap:10px}.gauge-card{display:none}}
+@media(max-width:600px){.metric-grid{grid-template-columns:repeat(2,1fr)}.tab-btn{font-size:11px;padding:8px 10px}}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="tb-inner">
+    <div class="logo-wrap">
+      <div class="logo-icon">🔩</div>
+      <div>
+        <div class="logo-name">Tubos Pernados</div>
+        <div class="logo-sub">PROYECTO DE FABRICACIÓN</div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="pct-pill">
+      <div class="pct-dot" id="pct-dot"></div>
+      <span class="pct-val" id="pct-val">0%</span>
+      <span class="pct-lbl">completado</span>
+    </div>
+  </div>
+</div>
+
+<div id="content"></div>
+<div id="modal-root"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const TODAY = new Date('2026-05-10');
+
+const PHASES = ['Planeación Estratégica','Ingeniería y Diseño','Importación de Maquinaria',
+  'Adecuación de Instalaciones','Puesta en Marcha','Calidad y Certificación',
+  'Ventas y Comercialización','Legal y Administrativo'];
+
+const PHASE_CLR = {
+  'Planeación Estratégica':'#7c3aed','Ingeniería y Diseño':'#0284c7',
+  'Importación de Maquinaria':'#d97706','Adecuación de Instalaciones':'#059669',
+  'Puesta en Marcha':'#dc2626','Calidad y Certificación':'#2563eb',
+  'Ventas y Comercialización':'#db2777','Legal y Administrativo':'#6b7280'
+};
+
+const STATUS = {
+  done:         {label:'Completado', clr:'#15803d',bg:'#f0fdf4',bd:'#86efac'},
+  'in-progress':{label:'En Progreso',clr:'#1d4ed8',bg:'#eff6ff',bd:'#93c5fd'},
+  todo:         {label:'Pendiente',  clr:'#6b7280',bg:'#f9fafb',bd:'#d1d5db'},
+  blocked:      {label:'Bloqueado',  clr:'#dc2626',bg:'#fef2f2',bd:'#fca5a5'}
+};
+
+const P_COLORS = ['#1d4ed8','#15803d','#dc2626','#7c3aed','#ea580c','#0891b2','#be185d','#92400e'];
+const MONTHS   = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DAYS_S   = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+let people = [
+  {id:1,name:'Leopoldo Cárdenas',role:'Director Técnico',      email:'l.cardenas@empresa.com',phone:'+52 81 1234 5678',color:'#1d4ed8'},
+  {id:2,name:'Ruben Ferro',      role:'Director Financiero',   email:'r.ferro@empresa.com',   phone:'+52 81 2345 6789',color:'#15803d'},
+  {id:3,name:'Ivan',             role:'Dealer en China',       email:'ivan@dealer-china.com', phone:'+86 159 1234 5678',color:'#dc2626'},
+  {id:4,name:'Margarita Román',  role:'Administración y Legal',email:'m.roman@empresa.com',   phone:'+52 81 3456 7890',color:'#7c3aed'},
+  {id:5,name:'Alma Ponce',       role:'Marketing y Ventas',    email:'a.ponce@empresa.com',   phone:'+52 81 4567 8901',color:'#ea580c'}
+];
+
+let tasks = [
+  {id:1, title:'Análisis de mercado y sectores objetivo',               phase:'Planeación Estratégica',    assignees:[1,2],    dueDate:'2026-05-05',status:'done',       priority:'high',  notes:'Sectores: industrial, minero, energético, HVAC, construcción'},
+  {id:2, title:'Definición de KPIs del taller',                         phase:'Planeación Estratégica',    assignees:[1],      dueDate:'2026-05-05',status:'done',       priority:'high',  notes:'200–600 pulgadas/semana · aceptación 95–98% · reproceso ≤3%'},
+  {id:3, title:'Validación del modelo de negocio',                      phase:'Planeación Estratégica',    assignees:[2],      dueDate:'2026-05-08',status:'done',       priority:'high'},
+  {id:4, title:'Presentación del Plan Maestro al equipo directivo',     phase:'Planeación Estratégica',    assignees:[1,2,4,5],dueDate:'2026-05-10',status:'done',       priority:'high'},
+  {id:5, title:'Diseño de layout del taller (plano físico)',            phase:'Ingeniería y Diseño',        assignees:[1],      dueDate:'2026-06-01',status:'in-progress',priority:'high',  notes:'Flujo lineal: recepción → corte → stud welding → inspección → despacho'},
+  {id:6, title:'Análisis de infraestructura eléctrica (220/380V)',      phase:'Ingeniería y Diseño',        assignees:[1],      dueDate:'2026-06-05',status:'in-progress',priority:'high'},
+  {id:7, title:'Especificación de sistema de ventilación y extracción', phase:'Ingeniería y Diseño',        assignees:[1],      dueDate:'2026-06-10',status:'todo',       priority:'medium'},
+  {id:8, title:'Requerimientos de iluminación industrial (≥500 lux)',   phase:'Ingeniería y Diseño',        assignees:[1],      dueDate:'2026-06-10',status:'todo',       priority:'medium'},
+  {id:9, title:'Visita Canton Fair – levantamiento de proveedores',     phase:'Importación de Maquinaria',  assignees:[1,3],    dueDate:'2026-05-05',status:'done',       priority:'high',  notes:'Ing. Cárdenas e Ivan realizaron la visita · proveedores identificados'},
+  {id:10,title:'Comparación técnica NANTONG vs NANJING BANGWIN',        phase:'Importación de Maquinaria',  assignees:[1,3],    dueDate:'2026-05-08',status:'done',       priority:'high',  notes:'NANTONG: $117,600 USD FOB Shanghai | NANJING: $104,500 USD EXW Wuxi'},
+  {id:11,title:'Selección definitiva de proveedor chino',               phase:'Importación de Maquinaria',  assignees:[1,2,3],  dueDate:'2026-05-20',status:'in-progress',priority:'high'},
+  {id:12,title:'Negociación de términos de pago y garantía',            phase:'Importación de Maquinaria',  assignees:[2,3],    dueDate:'2026-05-25',status:'in-progress',priority:'high',  notes:'30% anticipo T/T · saldo L/C irrevocable · garantía 1 año'},
+  {id:13,title:'Validación técnica de especificaciones de la máquina',  phase:'Importación de Maquinaria',  assignees:[1,3],    dueDate:'2026-05-25',status:'in-progress',priority:'high'},
+  {id:14,title:'Contratación de seguro de transporte de maquinaria',    phase:'Importación de Maquinaria',  assignees:[2,4],    dueDate:'2026-06-01',status:'todo',       priority:'medium'},
+  {id:15,title:'Firma de contrato y pago inicial (30%)',                phase:'Importación de Maquinaria',  assignees:[2,3],    dueDate:'2026-06-05',status:'todo',       priority:'high'},
+  {id:16,title:'Seguimiento semanal de fabricación (fotos/videos)',     phase:'Importación de Maquinaria',  assignees:[3],      dueDate:'2026-08-05',status:'todo',       priority:'medium',notes:'Fabricación aprox. 60 días desde el anticipo'},
+  {id:17,title:'Inspección previa al envío (FAT / ITP)',                phase:'Importación de Maquinaria',  assignees:[1,3],    dueDate:'2026-08-10',status:'todo',       priority:'high'},
+  {id:18,title:'Coordinación de embarque marítimo FOB Shanghai',        phase:'Importación de Maquinaria',  assignees:[3,4],    dueDate:'2026-08-15',status:'todo',       priority:'high'},
+  {id:19,title:'Trámites de importación – pedimento aduanal México',    phase:'Importación de Maquinaria',  assignees:[4],      dueDate:'2026-09-10',status:'todo',       priority:'high',  notes:'Tránsito marítimo: 20–30 días'},
+  {id:20,title:'Liberación aduanal y pago de derechos/aranceles',       phase:'Importación de Maquinaria',  assignees:[2,4],    dueDate:'2026-09-15',status:'todo',       priority:'high'},
+  {id:21,title:'Recepción y verificación de maquinaria en taller',      phase:'Importación de Maquinaria',  assignees:[1,3],    dueDate:'2026-09-20',status:'todo',       priority:'high'},
+  {id:22,title:'Búsqueda y contratación de inmueble industrial',        phase:'Adecuación de Instalaciones',assignees:[2,4],    dueDate:'2026-05-30',status:'in-progress',priority:'high'},
+  {id:23,title:'Adecuación eléctrica trifásica (220/380V + tierra)',   phase:'Adecuación de Instalaciones',assignees:[1],      dueDate:'2026-07-15',status:'todo',       priority:'high'},
+  {id:24,title:'Instalación de extractores industriales y ventilación', phase:'Adecuación de Instalaciones',assignees:[1],      dueDate:'2026-08-01',status:'todo',       priority:'high'},
+  {id:25,title:'Instalación de iluminación industrial',                 phase:'Adecuación de Instalaciones',assignees:[1],      dueDate:'2026-08-01',status:'todo',       priority:'medium'},
+  {id:26,title:'Montaje de mesas de soldar, soportes y rodillos',      phase:'Adecuación de Instalaciones',assignees:[1],      dueDate:'2026-09-01',status:'todo',       priority:'medium'},
+  {id:27,title:'Señalización de seguridad industrial',                  phase:'Adecuación de Instalaciones',assignees:[1,4],    dueDate:'2026-09-05',status:'todo',       priority:'medium'},
+  {id:28,title:'Montaje y nivelación de la máquina soldadora',          phase:'Puesta en Marcha',           assignees:[1,3],    dueDate:'2026-10-01',status:'todo',       priority:'high',  notes:'Técnicos chinos asisten al comisionamiento (~7 días en sitio)'},
+  {id:29,title:'Conexión eléctrica y pruebas de potencia',              phase:'Puesta en Marcha',           assignees:[1],      dueDate:'2026-10-05',status:'todo',       priority:'high'},
+  {id:30,title:'Configuración de PLC y touch screen (Delta)',           phase:'Puesta en Marcha',           assignees:[1],      dueDate:'2026-10-07',status:'todo',       priority:'high'},
+  {id:31,title:'Ajuste sistema de agua de enfriamiento (2,400 L/h)',   phase:'Puesta en Marcha',           assignees:[1],      dueDate:'2026-10-07',status:'todo',       priority:'high',  notes:'Requerimiento: 0.2–0.3 MPa'},
+  {id:32,title:'Ajuste sistema de aire comprimido (>0.6 MPa)',         phase:'Puesta en Marcha',           assignees:[1],      dueDate:'2026-10-07',status:'todo',       priority:'high'},
+  {id:33,title:'Capacitación inicial del equipo operativo',             phase:'Puesta en Marcha',           assignees:[1,3],    dueDate:'2026-10-10',status:'todo',       priority:'high'},
+  {id:34,title:'Soldaduras de prueba piloto (primera corrida)',         phase:'Puesta en Marcha',           assignees:[1],      dueDate:'2026-10-15',status:'todo',       priority:'high'},
+  {id:35,title:'Corrección de parámetros y ajuste fino de welding',    phase:'Puesta en Marcha',           assignees:[1],      dueDate:'2026-10-20',status:'todo',       priority:'medium'},
+  {id:36,title:'Elaboración de WPS (procedimientos de soldadura)',      phase:'Calidad y Certificación',    assignees:[1],      dueDate:'2026-09-15',status:'todo',       priority:'high'},
+  {id:37,title:'PQR – Calificación de procedimientos de soldadura',     phase:'Calidad y Certificación',    assignees:[1],      dueDate:'2026-10-20',status:'todo',       priority:'high'},
+  {id:38,title:'Certificación de soldadores (AWS / ASME)',              phase:'Calidad y Certificación',    assignees:[1],      dueDate:'2026-11-01',status:'todo',       priority:'high'},
+  {id:39,title:'Formatos de inspección y control de trazabilidad',      phase:'Calidad y Certificación',    assignees:[1,4],    dueDate:'2026-10-01',status:'todo',       priority:'medium'},
+  {id:40,title:'Implementación de VT y PT (ensayos no destructivos)',  phase:'Calidad y Certificación',    assignees:[1],      dueDate:'2026-11-01',status:'todo',       priority:'high'},
+  {id:41,title:'Definir tarifa oficial ($/pulgada soldada y $/perno)',  phase:'Ventas y Comercialización',  assignees:[2,5],    dueDate:'2026-10-01',status:'todo',       priority:'high',  notes:'Rango estimado: $250–$600 MXN/pulgada soldada'},
+  {id:42,title:'Desarrollo de página web con fotos y certificaciones',  phase:'Ventas y Comercialización',  assignees:[5],      dueDate:'2026-10-15',status:'todo',       priority:'high'},
+  {id:43,title:'Catálogo digital de servicios',                         phase:'Ventas y Comercialización',  assignees:[5],      dueDate:'2026-10-20',status:'todo',       priority:'medium'},
+  {id:44,title:'LinkedIn y Facebook Industrial – setup y publicaciones',phase:'Ventas y Comercialización',  assignees:[5],      dueDate:'2026-09-15',status:'todo',       priority:'medium'},
+  {id:45,title:'Identificar 20 empresas objetivo (constructoras/EPC)',  phase:'Ventas y Comercialización',  assignees:[5],      dueDate:'2026-09-01',status:'todo',       priority:'high'},
+  {id:46,title:'Visitas técnicas y demos en taller',                    phase:'Ventas y Comercialización',  assignees:[1,5],    dueDate:'2026-11-15',status:'todo',       priority:'medium'},
+  {id:47,title:'Primer cliente – primer lote de producción comercial',  phase:'Ventas y Comercialización',  assignees:[1,5],    dueDate:'2026-11-30',status:'todo',       priority:'high'},
+  {id:48,title:'Constitución legal de la empresa (SA de CV)',           phase:'Legal y Administrativo',     assignees:[2,4],    dueDate:'2026-06-01',status:'in-progress',priority:'high'},
+  {id:49,title:'Apertura de cuenta bancaria empresarial',               phase:'Legal y Administrativo',     assignees:[2],      dueDate:'2026-06-15',status:'todo',       priority:'high'},
+  {id:50,title:'Permisos: uso de suelo, SEMARNAT, protección civil',   phase:'Legal y Administrativo',     assignees:[4],      dueDate:'2026-07-01',status:'todo',       priority:'high'},
+  {id:51,title:'Alta en IMSS y STPS del personal operativo',           phase:'Legal y Administrativo',     assignees:[4],      dueDate:'2026-10-01',status:'todo',       priority:'high'},
+  {id:52,title:'Contratación de soldadores certificados',               phase:'Legal y Administrativo',     assignees:[4],      dueDate:'2026-09-15',status:'todo',       priority:'high'},
+  {id:53,title:'Compra de EPP (equipo de protección personal)',        phase:'Legal y Administrativo',     assignees:[1,4],    dueDate:'2026-09-01',status:'todo',       priority:'medium'},
+  {id:54,title:'Compra de consumibles iniciales (electrodos, gas)',    phase:'Legal y Administrativo',     assignees:[1,2],    dueDate:'2026-10-01',status:'todo',       priority:'medium'},
+  {id:55,title:'Negociación con proveedores locales de tubería base',  phase:'Legal y Administrativo',     assignees:[1,2],    dueDate:'2026-10-01',status:'todo',       priority:'medium'},
+  // ── Nuevas – Seguimiento OEM / Lily & Evelyn (Mayo 2026) ──
+  {id:56,title:'Obtener layouts reales de líneas stud-welding (Lily/Evelyn)',phase:'Ingeniería y Diseño',  assignees:[1,3],    dueDate:'2026-05-20',status:'in-progress',priority:'high',  notes:'Solicitado a Lily y Evelyn layouts de empresas con líneas de producción stud-welding, para identificar equipos involucrados en la línea completa.'},
+  {id:57,title:'Junta con ingenieros OEM – detalles técnicos sistema de alimentación',phase:'Ingeniería y Diseño',assignees:[1,3],dueDate:'2026-05-25',status:'in-progress',priority:'high',notes:'Solicitud enviada a Lily/Evelyn para coordinar reunión con ingenieros OEM y resolver dudas técnicas sobre el sistema de alimentación de pernos.'},
+  {id:58,title:'Info sets de moldes: tiempos de entrega, dimensiones y compras adicionales',phase:'Importación de Maquinaria',assignees:[3],dueDate:'2026-05-25',status:'in-progress',priority:'high',notes:'Consulta enviada a proveedor: tiempos de entrega de sets de moldes para el sistema de alimentación, dimensiones y compras adicionales requeridas.'},
+  {id:59,title:'Ajuste línea de corte (unión tramos >20 m) + spare parts + sets de moldes',phase:'Importación de Maquinaria',assignees:[1,3],dueDate:'2026-05-30',status:'in-progress',priority:'high',notes:'Se solicitó ajuste para unir tramos de tubo y alcanzar longitudes >20 m. Se requiere info detallada de la máquina de corte: dimensiones, refacciones y sets de moldes mencionados en cotización.'}
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let S = {
+  tab:'dashboard', filter:{person:'',phase:'',status:''},
+  calYear:2026, calMonth:4, calDay:null,
+  mediaFiles:[], nextId:200, taskDetail:null,
+  showAddTask:false, showAddPerson:false,
+  newTask:{title:'',phase:PHASES[0],assignees:[],dueDate:'',status:'todo',priority:'medium',notes:''},
+  newPerson:{name:'',role:'',email:'',phone:'',color:P_COLORS[5]}
+};
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const h    = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt  = d => { if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; };
+const diff = d => d ? Math.floor((new Date(d)-TODAY)/86400000) : null;
+const isOD = t => t.status!=='done' && !!t.dueDate && diff(t.dueDate)<0;
+const isSN = t => !isOD(t) && t.status!=='done' && !!t.dueDate && diff(t.dueDate)<=7 && diff(t.dueDate)>=0;
+const getP = id => people.find(p=>p.id===id);
+const ini  = n => n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const pct  = () => Math.round((tasks.filter(t=>t.status==='done').length/tasks.length)*100);
+const ODtasks = () => tasks.filter(isOD);
+const SNtasks = () => tasks.filter(isSN);
+const filtered= () => tasks.filter(t=>{
+  if(S.filter.person && !t.assignees.includes(+S.filter.person)) return false;
+  if(S.filter.phase  && t.phase!==S.filter.phase)               return false;
+  if(S.filter.status && t.status!==S.filter.status)             return false;
+  return true;
+});
+const pStats = p => ({
+  total:tasks.filter(t=>t.assignees.includes(p.id)).length,
+  done:tasks.filter(t=>t.assignees.includes(p.id)&&t.status==='done').length,
+  ip:tasks.filter(t=>t.assignees.includes(p.id)&&t.status==='in-progress').length,
+  od:tasks.filter(t=>t.assignees.includes(p.id)&&isOD(t)).length
+});
+
+// ─── HTML ATOMS ──────────────────────────────────────────────────────────────
+const avt = (id,sz=28)=>{
+  const p=getP(id); if(!p) return '';
+  return `<div class="avatar" title="${h(p.name)}" style="width:${sz}px;height:${sz}px;background:${p.color};font-size:${Math.round(sz*.36)}px">${ini(p.name)}</div>`;
+};
+const badge = st=>{
+  const s=STATUS[st]||STATUS.todo;
+  return `<span class="badge" style="color:${s.clr};background:${s.bg};border-color:${s.bd}">${s.label}</span>`;
+};
+const pdot = pri=>{
+  const c={high:'#dc2626',medium:'#f59e0b',low:'#15803d'};
+  return `<span class="prio-dot" style="background:${c[pri]||'#94a3b8'}"></span>`;
+};
+const taskCard = t => {
+  const od=isOD(t),sn=isSN(t),dd=diff(t.dueDate);
+  const cls=od?'overdue':sn?'soon':'';
+  const dstr=od?`⚠️ Vencida ${Math.abs(dd)}d atrás`:dd===0?'🔴 Hoy':sn?`⏰ ${dd}d restantes`:`📅 ${fmt(t.dueDate)}`;
+  const dclr=od?'#dc2626':sn?'#b45309':'#64748b';
+  const avs=t.assignees.slice(0,3).map((id,i)=>`<div style="margin-left:${i?'-8px':'0'};z-index:${3-i}">${avt(id,24)}</div>`).join('');
+  const more=t.assignees.length>3?`<div style="width:24px;height:24px;border-radius:50%;background:#e2e8f0;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#64748b;font-weight:700;margin-left:-8px">+${t.assignees.length-3}</div>`:'';
+  return `<div class="task-card ${cls}" onclick="openTask(${t.id})">
+    <div class="task-inner">
+      <div style="margin-top:5px">${pdot(t.priority)}</div>
+      <div class="task-content">
+        <div class="task-title">${h(t.title)}</div>
+        <div class="task-meta">${badge(t.status)}<span class="task-date" style="color:${dclr};font-weight:${od||sn?600:400}">${dstr}</span></div>
+      </div>
+      <div class="task-avs">${avs}${more}</div>
+    </div>
+  </div>`;
+};
+
+// ─── FUEL GAUGE ──────────────────────────────────────────────────────────────
+const gauge = p2 => {
+  const r2d=d=>d*Math.PI/180,cx=100,cy=108,r=80,sA=-210,eA=30;
+  const fA=sA+(p2/100)*(eA-sA);
+  const arc=(s,e)=>{const rr=r-8;const x1=cx+rr*Math.cos(r2d(s)),y1=cy+rr*Math.sin(r2d(s)),x2=cx+rr*Math.cos(r2d(e)),y2=cy+rr*Math.sin(r2d(e));return `M${x1} ${y1} A${rr} ${rr} 0 ${(e-s)>180?1:0} 1 ${x2} ${y2}`;};
+  const nx=cx+r*.72*Math.cos(r2d(fA)),ny=cy+r*.72*Math.sin(r2d(fA));
+  const fc=p2<30?'#ef4444':p2<60?'#f59e0b':'#15803d';
+  return `<svg width="200" height="145" viewBox="0 0 200 145">
+    <path d="${arc(sA,eA)}" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>
+    ${p2>0?`<path d="${arc(sA,fA)}" fill="none" stroke="${fc}" stroke-width="14" stroke-linecap="round"/>`:''}
+    <line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="#1e293b"/>
+    <text x="${cx}" y="${cy+30}" text-anchor="middle" font-size="26" font-weight="800" fill="${fc}" font-family="Outfit,sans-serif">${p2}%</text>
+    <text x="24" y="122" font-size="9" fill="#94a3b8" font-family="Outfit,sans-serif">0%</text>
+    <text x="157" y="122" font-size="9" fill="#94a3b8" font-family="Outfit,sans-serif">100%</text>
+    <text x="${cx}" y="140" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Outfit,sans-serif">Avance del Proyecto</text>
+  </svg>`;
+};
+
+// ─── TAB RENDERS ─────────────────────────────────────────────────────────────
+function rDashboard(){
+  const p=pct(),done=tasks.filter(t=>t.status==='done').length,total=tasks.length;
+  const od=ODtasks(),sn=SNtasks();
+  const mcards=[
+    {l:'Completadas',  v:done,                                          i:'✅',c:'#15803d',bg:'#f0fdf4'},
+    {l:'En Progreso',  v:tasks.filter(t=>t.status==='in-progress').length,i:'🔄',c:'#1d4ed8',bg:'#eff6ff'},
+    {l:'Pendientes',   v:tasks.filter(t=>t.status==='todo').length,     i:'📋',c:'#6b7280',bg:'#f9fafb'},
+    {l:'Vencidas',     v:od.length,                                     i:'🚨',c:'#dc2626',bg:'#fef2f2'},
+    {l:'Por vencer 7d',v:sn.length,                                     i:'⏰',c:'#b45309',bg:'#fffbeb'},
+  ].map(c=>`<div class="metric-card" style="background:${c.bg}"><div class="metric-icon">${c.i}</div><div class="metric-val" style="color:${c.c}">${c.v}</div><div class="metric-lbl">${c.l}</div></div>`).join('');
+
+  const pcards=people.map(p2=>{
+    const st=pStats(p2),pct2=st.total?Math.round((st.done/st.total)*100):0;
+    return `<div class="person-card" style="border-color:${p2.color}28">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:12px">
+        <div class="person-avatar" style="background:${p2.color}">${ini(p2.name)}</div>
+        <div><div style="font-weight:700;font-size:13px;color:#1e293b">${h(p2.name.split(' ')[0])}</div><div style="font-size:10px;color:#64748b">${h(p2.role)}</div></div>
+      </div>
+      <div class="pstat-grid">
+        <div class="pstat"><div class="pstat-val" style="color:#15803d">${st.done}</div><div class="pstat-lbl">Listas</div></div>
+        <div class="pstat"><div class="pstat-val" style="color:#1d4ed8">${st.ip}</div><div class="pstat-lbl">En curso</div></div>
+        <div class="pstat"><div class="pstat-val" style="color:#dc2626">${st.od}</div><div class="pstat-lbl">Vencidas</div></div>
+      </div>
+      <div class="prog-bg" style="height:5px"><div class="prog-fill" style="width:${pct2}%;background:${p2.color};height:5px"></div></div>
+      <div style="font-size:10px;color:#94a3b8;text-align:right;margin-top:3px">${st.total} tareas</div>
+    </div>`;
+  }).join('');
+
+  const odHTML=od.length?`<div class="od-section">
+    <div class="od-title">🚨 Tareas Vencidas (${od.length})</div>
+    ${od.map(t=>`<div class="od-item">
+      <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;color:#1e293b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${h(t.title)}</div>
+      <div style="font-size:11px;color:#dc2626;margin-top:2px">Vencida el ${fmt(t.dueDate)} · ${Math.abs(diff(t.dueDate))} días atrás</div></div>
+      <div style="display:flex;gap:3px">${t.assignees.slice(0,3).map(id=>avt(id,22)).join('')}</div>
+      <button class="btn-sm" onclick="sendEmail(${t.id},'overdue')">📧 Notificar</button>
+    </div>`).join('')}
+  </div>`:'';
+
+  const phRows=PHASES.map(ph=>{
+    const pt=tasks.filter(t=>t.phase===ph),pd=pt.filter(t=>t.status==='done').length;
+    const pp=pt.length?Math.round((pd/pt.length)*100):0;
+    return `<div class="phase-prog-row">
+      <div class="phase-row-hdr"><span class="phase-row-name">${ph}</span><span class="phase-row-cnt">${pd}/${pt.length}</span></div>
+      <div class="prog-bg" style="height:8px"><div class="prog-fill" style="width:${pp}%;background:${PHASE_CLR[ph]};height:8px"></div></div>
+    </div>`;
+  }).join('');
+
+  return `<div class="metric-grid">
+    <div class="gauge-card">${gauge(p)}<div class="gauge-sub">${done} de ${total} tareas</div><button class="btn-weekly" onclick="sendDigest()">📧 Resumen Semanal</button></div>
+    ${mcards}
+  </div>
+  <div class="card"><div class="card-title">👤 Actividades por Persona</div><div class="person-grid">${pcards}</div></div>
+  ${odHTML}
+  <div class="card"><div class="card-title">📈 Progreso por Fase</div><div class="phase-prog-grid">${phRows}</div></div>`;
+}
+
+function rTasks(){
+  const ft=filtered(),grouped={};
+  ft.forEach(t=>{if(!grouped[t.phase])grouped[t.phase]=[];grouped[t.phase].push(t);});
+  const fbar=`<div class="filter-bar">
+    <select class="fsel" onchange="setF('person',this.value)">
+      <option value="">👤 Todas las personas</option>
+      ${people.map(p=>`<option value="${p.id}" ${S.filter.person==p.id?'selected':''}>${h(p.name)}</option>`).join('')}
+    </select>
+    <select class="fsel" onchange="setF('phase',this.value)">
+      <option value="">📁 Todas las fases</option>
+      ${PHASES.map(ph=>`<option value="${h(ph)}" ${S.filter.phase===ph?'selected':''}>${ph}</option>`).join('')}
+    </select>
+    <select class="fsel" onchange="setF('status',this.value)">
+      <option value="">🔵 Todos los estados</option>
+      ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${S.filter.status===k?'selected':''}>${v.label}</option>`).join('')}
+    </select>
+    <button class="btn-ghost" onclick="clearF()">✕ Limpiar</button>
+    <div style="margin-left:auto"><button class="btn" onclick="openAddTask()">+ Nueva Actividad</button></div>
+  </div>`;
+  const groups=PHASES.filter(ph=>grouped[ph]?.length>0).map(ph=>`
+    <div class="phase-group">
+      <div class="phase-hdr" style="border-bottom-color:${PHASE_CLR[ph]}">
+        <div class="phase-dot" style="background:${PHASE_CLR[ph]}"></div>
+        <span class="phase-title">${ph}</span>
+        <span class="phase-badge">${grouped[ph].filter(t=>t.status==='done').length}/${grouped[ph].length}</span>
+      </div>
+      ${grouped[ph].map(t=>taskCard(t)).join('')}
+    </div>`).join('');
+  const empty=ft.length===0?`<div style="text-align:center;padding:60px;color:#94a3b8;font-size:14px">Sin actividades que coincidan con los filtros.</div>`:'';
+  return fbar+groups+empty;
+}
+
+function rCalendar(){
+  const fd=new Date(S.calYear,S.calMonth,1).getDay(),dim=new Date(S.calYear,S.calMonth+1,0).getDate();
+  const tod=day=>{ const ds=`${S.calYear}-${String(S.calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; return tasks.filter(t=>t.dueDate===ds); };
+  const hdrs=DAYS_S.map(d=>`<div class="cal-day-hdr">${d}</div>`).join('');
+  const blanks=Array.from({length:fd}).map(()=>'<div></div>').join('');
+  const days=Array.from({length:dim}).map((_,i)=>{
+    const day=i+1,dt=tod(day);
+    const isT=S.calYear===2026&&S.calMonth===4&&day===10,isSel=S.calDay===day,hod=dt.some(isOD);
+    let cls='cal-day';if(isSel)cls+=' sel';else if(isT)cls+=' today';if(hod&&!isSel&&!isT)cls+=' hod';
+    const chips=dt.slice(0,3).map(t=>`<div class="cal-chip" style="background:${isOD(t)?'#fef2f2':'#eff6ff'};color:${isOD(t)?'#dc2626':'#1d4ed8'}">${h(t.title.slice(0,17))}${t.title.length>17?'…':''}</div>`).join('');
+    const more=dt.length>3?`<div style="font-size:8px;color:#94a3b8">+${dt.length-3} más</div>`:'';
+    return `<div class="${cls}" onclick="selDay(${day})"><div class="cal-day-num">${day}</div>${chips}${more}</div>`;
+  }).join('');
+  const detail=S.calDay?`<div class="card" style="margin-top:16px">
+    <div class="card-title">Actividades del ${S.calDay} de ${MONTHS[S.calMonth]} ${S.calYear}</div>
+    ${tod(S.calDay).length===0?'<div style="color:#94a3b8;font-size:13px">Sin actividades para este día.</div>':tod(S.calDay).map(t=>taskCard(t)).join('')}
+  </div>`:'';
+  return `<div class="cal-nav">
+    <button class="cal-btn" onclick="calPrev()">◀</button>
+    <span class="cal-month">${MONTHS[S.calMonth]} ${S.calYear}</span>
+    <button class="cal-btn" onclick="calNext()">▶</button>
+  </div>
+  <div class="card" style="margin-bottom:0"><div class="cal-grid">${hdrs}${blanks}${days}</div></div>
+  ${detail}`;
+}
+
+function rTeam(){
+  const cards=people.map(p=>{
+    const st=pStats(p),pct2=st.total?Math.round((st.done/st.total)*100):0;
+    const nb=st.od>0?`<button class="btn-notify-team" onclick="notifyPerson(${p.id})">📧 Notificar tareas vencidas</button>`:'';
+    return `<div class="team-card" style="border-color:${p.color}22">
+      <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:16px">
+        <div class="team-avatar" style="background:${p.color}">${ini(p.name)}</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:16px;color:#1e293b">${h(p.name)}</div>
+          <div style="font-size:13px;color:${p.color};font-weight:600;margin-bottom:7px">${h(p.role)}</div>
+          ${p.email?`<div style="font-size:12px;color:#64748b;margin-bottom:2px">📧 <a href="mailto:${h(p.email)}">${h(p.email)}</a></div>`:''}
+          ${p.phone?`<div style="font-size:12px;color:#64748b">📱 ${h(p.phone)}</div>`:''}
+        </div>
+      </div>
+      <div class="team-stat-grid">
+        ${[{v:st.total,l:'Total',c:'#374151',bg:'#f8fafc'},{v:st.done,l:'Listas',c:'#15803d',bg:'#f0fdf4'},{v:st.ip,l:'En curso',c:'#1d4ed8',bg:'#eff6ff'},{v:st.od,l:'Vencidas',c:'#dc2626',bg:'#fef2f2'}]
+          .map(s=>`<div class="team-stat" style="background:${s.bg}"><div class="team-stat-val" style="color:${s.c}">${s.v}</div><div class="team-stat-lbl">${s.l}</div></div>`).join('')}
+      </div>
+      <div class="prog-bg" style="height:6px;margin-bottom:6px"><div class="prog-fill" style="width:${pct2}%;background:${p.color};height:6px"></div></div>
+      <div style="font-size:11px;color:#94a3b8;text-align:right">${pct2}% completado</div>
+      ${nb}
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;justify-content:flex-end;margin-bottom:16px"><button class="btn" onclick="openAddPerson()">+ Agregar Persona</button></div><div class="team-grid">${cards}</div>`;
+}
+
+// ─── CENSUS DATA ─────────────────────────────────────────────────────────────
+const CENSUS_OD=[
+  {od:'2.375"',n:6},  {od:'3.5"',n:6},  {od:'4.5"',n:198},
+  {od:'5.563"',n:63}, {od:'6.625"',n:472},{od:'8.625"',n:25},{od:'10.75"',n:6}
+];
+const CENSUS_LEN=[
+  {rng:'1–5 m',n:97},{rng:'6–10 m',n:252},{rng:'11–15 m',n:257},
+  {rng:'16–20 m',n:82},{rng:'21–25 m',n:70}
+];
+const CENSUS_PINS=[
+  {spec:'A268 410',  diam:'0.5"',h:'1"',  bpp:16, ppft:19.2},
+  {spec:'A268 410',  diam:'0.5"',h:'1"',  bpp:8,  ppft:19.2},
+  {spec:'A106 B',    diam:'0.5"',h:'1"',  bpp:22, ppft:22},
+  {spec:'A335 P5',   diam:'0.5"',h:'s/d', bpp:22, ppft:'s/d'},
+  {spec:'A335 P5',   diam:'s/d', h:'s/d', bpp:20, ppft:10},
+  {spec:'A335 P9/11',diam:'0.5"',h:'s/d', bpp:22, ppft:'s/d'},
+];
+
+const NOVEDADES=[
+  {
+    date:'2026-05-10', author:'Equipo Técnico',
+    title:'Seguimiento con proveedor – Lily & Evelyn',
+    color:'#1d4ed8',
+    body:`Se solicitó información en los siguientes puntos:<br><br>
+      <b>1. Layouts reales de líneas de producción</b> — Se solicitaron layouts de empresas que han manejado la línea de producción para soldado de tubos birlados, para conocer los equipos involucrados en la línea completa.<br><br>
+      <b>2. Junta con ingenieros OEM</b> — Se solicitó reunión con los ingenieros del fabricante para resolver detalles técnicos respecto al sistema de alimentación.<br><br>
+      <b>3. Sets de moldes del sistema de alimentación</b> — Se solicitó información sobre manejo de envío: tiempos de entrega, dimensiones y compras adicionales requeridas.<br><br>
+      <b>4. Ajuste a la línea de corte</b> — Se solicitó ajuste debido a que se planea unir tramos de tubo para cumplir longitudes >20 m. Se requiere información detallada de la máquina, dimensiones, spare parts y sets de moldes mencionados en la cotización.`,
+    tasks:[56,57,58,59]
+  },
+  {
+    date:'2026-05-08', author:'Leopoldo Cárdenas / Ivan',
+    title:'Censo de Refinerías – Resultados preliminares',
+    color:'#059669',
+    body:`Análisis completado del censo de tubería en refinerías.<br><br>
+      <b>Hallazgos clave:</b> 770 tubos pernados identificados. Los largos más solicitados se encuentran entre 8 y 14 m. Los OD más empleados son 6.625" (472 pzas) y 4.5" (198 pzas). El tamaño estándar de perno es 0.5" diámetro × 1" alto. Especificaciones dominantes: A335 P5, P9, P11 y A106 B.`,
+    tasks:[]
+  },
+  {
+    date:'2026-05-05', author:'Leopoldo Cárdenas / Ivan',
+    title:'Visita Canton Fair – Proveedores identificados',
+    color:'#d97706',
+    body:`Ing. Cárdenas e Ivan asistieron al Canton Fair. Se identificaron dos proveedores principales: <b>NANTONG ZHENHUAN</b> (USD $117,600 FOB Shanghai) y <b>NANJING BANGWIN</b> (USD $104,500 EXW Wuxi). Se obtuvieron cotizaciones, fichas técnicas y contactos clave (Frank Cao, Lily Bang, Amber Yang). Se inició proceso de evaluación técnica comparativa.`,
+    tasks:[9,10,11]
+  }
+];
+
+const MSPECS=[
+  ['Material aplicable','Acero carbón + perno / Mn steel + perno / Acero inox + perno'],
+  ['Energía requerida','220/380V, 3 fases, 60 Hz (personalizable)'],
+  ['Potencia nominal','2 × 350 kVA (frecuencia intermedia)'],
+  ['Longitud de tubo','4 – 20 m (hasta 23 m según modelo)'],
+  ['Diámetro exterior','Ø 76.2 – 219 mm (3" – 8.625")'],
+  ['Diámetro de perno','Ø 12.7 – 25.4 mm (0.5" – 1")'],
+  ['Longitud de perno','12.7 – 76.2 mm (0.5" – 3")'],
+  ['Velocidad de soldadura','< 4 segundos por ciclo'],
+  ['Precisión angular','±0.5°'],
+  ['Precisión lineal','≤ ±0.3 mm @ 13 m de tubo'],
+  ['Agua de enfriamiento','0.2 – 0.3 MPa · 2,400 L/h'],
+  ['Aire comprimido','> 0.6 MPa · 5 m³/h'],
+  ['PLC / HMI','Delta (Taiwán)'],
+  ['Rectificador de diodo','7,100 A – ABB (Suiza)'],
+  ['Módulos tiristor','SEMIKRON (Alemania), refrigeración forzada']
+];
+const SUPP=[
+  ['Empresa','NANTONG ZHENHUAN','NANJING BANGWIN'],['Contacto','Frank Cao / Lily Bang','Amber Yang'],
+  ['Precio','USD $117,600 FOB Shanghai','USD $104,500 EXW Wuxi'],['Potencia','2 × 350 kVA','350 kVA'],
+  ['Long. máx.','20 m','23 m'],['Pago','30% anticipo + L/C','50% anticipo + 50% pre-envío'],
+  ['Lead time','60 días hábiles','55 días hábiles'],['Garantía','1 año (o 14 meses desde B/L)','1 año · comps. clave 18 meses'],
+  ['PLC','Delta (Taiwán)','Delta (Taiwán)'],['Rectificador','ABB 7,100 A (Suiza)','SEMIKRON (Alemania)']
+];
+
+function miniBar(items, keyN, keyL, maxN, clr){
+  const bars=items.map(it=>{
+    const pct=Math.round((it[keyN]/maxN)*100);
+    return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1">
+      <div style="font-size:10px;font-weight:700;color:${clr}">${it[keyN]}</div>
+      <div style="width:100%;background:#e2e8f0;border-radius:4px;overflow:hidden;height:80px;display:flex;align-items:flex-end">
+        <div style="width:100%;background:${clr};height:${pct}%;border-radius:4px 4px 0 0;transition:height .5s;min-height:3px"></div>
+      </div>
+      <div style="font-size:9px;color:#64748b;text-align:center;line-height:1.2">${it[keyL]}</div>
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;gap:6px;align-items:flex-end;height:120px;padding-top:20px">${bars}</div>`;
+}
+
+function rNovedades(){
+  const cards=NOVEDADES.map(n=>{
+    const relTasks=n.tasks.map(id=>{
+      const t=tasks.find(x=>x.id===id);
+      if(!t) return '';
+      const od=isOD(t),sn=isSN(t);
+      return `<div onclick="openTask(${t.id})" style="background:#f8fafc;border-radius:8px;padding:8px 12px;margin-top:6px;cursor:pointer;border:1px solid ${od?'#fca5a5':sn?'#fcd34d':'#e2e8f0'}">
+        <div style="display:flex;align-items:center;gap:6px">
+          ${pdot(t.priority)}
+          <span style="font-size:12px;font-weight:600;color:#1e293b;flex:1">${h(t.title)}</span>
+          ${badge(t.status)}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div style="background:#fff;border-radius:16px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:16px;border-left:5px solid ${n.color}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-weight:700;font-size:15px;color:#1e293b;margin-bottom:3px">${h(n.title)}</div>
+          <div style="font-size:11px;color:#94a3b8">📅 ${n.date} &nbsp;·&nbsp; 👤 ${h(n.author)}</div>
+        </div>
+        <span style="background:${n.color}18;color:${n.color};font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px">Actualización</span>
+      </div>
+      <div style="font-size:13px;color:#374151;line-height:1.7">${n.body}</div>
+      ${relTasks?`<div style="margin-top:12px"><div style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:4px">TAREAS RELACIONADAS</div>${relTasks}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const maxOD=Math.max(...CENSUS_OD.map(x=>x.n));
+  const maxLen=Math.max(...CENSUS_LEN.map(x=>x.n));
+
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:20px">
+      ${[
+        {i:'📦',v:'770',l:'Tubos Pernados en censo',c:'#1d4ed8',bg:'#eff6ff'},
+        {i:'📏',v:'8–14 m',l:'Largos más solicitados',c:'#059669',bg:'#f0fdf4'},
+        {i:'⭕',v:'6.625"',l:'OD más empleado (472 pzas)',c:'#d97706',bg:'#fffbeb'},
+      ].map(c=>`<div style="background:${c.bg};border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.05)">
+        <div style="font-size:28px;margin-bottom:4px">${c.i}</div>
+        <div style="font-size:28px;font-weight:800;color:${c.c};line-height:1">${c.v}</div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px">${c.l}</div>
+      </div>`).join('')}
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div class="card"><div class="card-title">📊 Distribución por Diámetro Exterior (OD)</div>
+        ${miniBar(CENSUS_OD,'n','od',maxOD,'#1d4ed8')}
+      </div>
+      <div class="card"><div class="card-title">📊 Distribución por Largo de Tubo</div>
+        ${miniBar(CENSUS_LEN,'n','rng',maxLen,'#059669')}
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">🔩 Especificaciones de Birlos (Censo)</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        ${[
+          {l:'Diámetro estándar','v':'0.5"',c:'#1d4ed8'},
+          {l:'Altura estándar',  v:'1"',   c:'#7c3aed'},
+          {l:'Birlos p/pie más común',v:'22',c:'#059669'},
+          {l:'Especif. dominante',v:'A335 P5/P9/P11',c:'#d97706'},
+        ].map(x=>`<div style="background:#f8fafc;border-radius:10px;padding:12px 16px;border-left:4px solid ${x.c};flex:1;min-width:140px">
+          <div style="font-size:10px;color:#94a3b8;margin-bottom:4px">${x.l}</div>
+          <div style="font-size:18px;font-weight:800;color:${x.c}">${x.v}</div>
+        </div>`).join('')}
+      </div>
+      <div style="overflow-x:auto">
+        <table class="specs-table">
+          <thead><tr><th class="specs-th">Especificación</th><th class="specs-th">Ø Birlo</th><th class="specs-th">Altura</th><th class="specs-th">Birlos/Plano</th><th class="specs-th">Planos/Pie</th></tr></thead>
+          <tbody>${CENSUS_PINS.map((r,i)=>`<tr style="background:${i%2?'#f8fafc':'#fff'}">
+            <td class="specs-td" style="font-weight:600">${r.spec}</td><td class="specs-td">${r.diam}</td>
+            <td class="specs-td">${r.h}</td><td class="specs-td">${r.bpp}</td><td class="specs-td">${r.ppft}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">🏭 Layout Conceptual – Línea de Producción Tubos Birlados</div>
+      <div style="display:flex;gap:0;overflow-x:auto;margin-bottom:16px">
+        ${[
+          {n:1,t:'Materia Prima',d:'Rack de tubos · Grúas puente · Separación por OD y largo',i:'🏗️',c:'#6b7280'},
+          {n:2,t:'Corte y Prep.',d:'Sierras automáticas · Mesas de rodillos · Limpieza/granallado',i:'⚙️',c:'#0284c7'},
+          {n:3,t:'Stud Welding',d:'Máq. automática · Alimentación de pines · Indexado de tubo · Extracción',i:'🔩',c:'#dc2626'},
+          {n:4,t:'Inspección',d:'Inspección visual · Medición paso/altura · NDT (PT/UT)',i:'🔬',c:'#2563eb'},
+          {n:5,t:'Empaque',d:'Racks/tarimas · Protección de extremos · Área de carga',i:'📦',c:'#059669'},
+        ].map((z,i,arr)=>`
+          <div style="display:flex;align-items:stretch;flex:1;min-width:150px">
+            <div style="background:${z.c}15;border:2px solid ${z.c}40;border-radius:10px;padding:14px;flex:1;text-align:center">
+              <div style="font-size:24px;margin-bottom:6px">${z.i}</div>
+              <div style="font-size:10px;color:${z.c};font-weight:700;margin-bottom:2px">ZONA ${z.n}</div>
+              <div style="font-size:12px;font-weight:700;color:#1e293b;margin-bottom:6px">${z.t}</div>
+              <div style="font-size:10px;color:#64748b;line-height:1.4">${z.d}</div>
+            </div>
+            ${i<arr.length-1?`<div style="display:flex;align-items:center;padding:0 4px;font-size:20px;color:#94a3b8">›</div>`:''}
+          </div>`).join('')}
+      </div>
+      <div style="background:#f0fdf4;border-radius:10px;padding:14px;border:1px solid #86efac">
+        <div style="font-size:11px;font-weight:700;color:#15803d;margin-bottom:8px">✅ Observaciones de Diseño</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px">
+          ${['Layout lineal o en U reduce tiempos de manejo y reprocesos','La estación stud-welding al centro con buffers antes y después','Prever espacio para nuevos tamaños de tubo y pines','Grúas puente casi obligatorias por longitud y peso del tubo','Separar inspección y empaque del área de soldadura por seguridad'].map(o=>`<div style="font-size:11px;color:#374151;display:flex;gap:6px"><span>•</span><span>${o}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="card-title" style="margin-bottom:12px;font-size:16px;font-weight:700;color:#1e293b">📬 Actualizaciones Recientes</div>
+    ${cards}`;
+}
+
+function rDocs(){
+  const specRows=MSPECS.map((r,i)=>`<tr style="background:${i%2?'#f8fafc':'#fff'}"><td class="specs-td" style="font-weight:600">${r[0]}</td><td class="specs-td">${r[1]}</td></tr>`).join('');
+  const suppRows=SUPP.map((r,i)=>`<tr style="background:${i%2?'#f8fafc':'#fff'}"><td class="specs-td" style="font-weight:600">${r[0]}</td><td class="specs-td">${r[1]}</td><td class="specs-td">${r[2]}</td></tr>`).join('');
+  const invCards=[
+    ['Maquinaria importada de China','$300,000','$650,000','#1d4ed8'],
+    ['Infraestructura eléctrica y ventilación','$150,000','$300,000','#7c3aed'],
+    ['Herramientas y consumibles','$80,000','$150,000','#15803d'],
+    ['Seguridad y EPP','$70,000','$120,000','#ea580c'],
+    ['Capital de trabajo (3 meses)','$120,000','$250,000','#0891b2'],
+  ].map(r=>`<div class="invest-card" style="border-left:4px solid ${r[3]}"><div class="invest-lbl">${r[0]}</div><div class="invest-val">${r[1]} – ${r[2]}</div><div class="invest-cur">MXN</div></div>`).join('');
+
+  const media=S.mediaFiles.length===0
+    ?`<div class="upload-area" onclick="document.getElementById('mi').click()">
+        <div style="font-size:48px;margin-bottom:10px">📂</div>
+        <div style="color:#94a3b8;font-size:14px;font-weight:500">Haz clic aquí para agregar videos de la máquina, fotos del Canton Fair o PDFs</div>
+        <div style="color:#cbd5e1;font-size:12px;margin-top:6px">Videos · Imágenes · PDFs</div>
+      </div>`
+    :`<div class="media-grid">
+        ${S.mediaFiles.map(f=>`<div class="media-card">
+          ${f.type.startsWith('video')?`<video src="${f.url}" controls style="width:100%;aspect-ratio:16/9;object-fit:cover;background:#000"></video>`:
+            f.type.startsWith('image')?`<img src="${f.url}" style="width:100%;aspect-ratio:16/9;object-fit:cover" alt="${h(f.name)}">`:
+            `<div style="aspect-ratio:16/9;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:40px">📄</div>`}
+          <div class="media-name">${h(f.name)}</div>
+        </div>`).join('')}
+        <div class="media-add" onclick="document.getElementById('mi').click()">＋</div>
+      </div>`;
+
+  return `<div class="machine-hero">
+    <div style="font-size:24px;font-weight:800;color:#fff;margin-bottom:6px">⚙️ Pin Finned Tube Welding Machine</div>
+    <div style="font-size:13px;color:#94a3b8">Soldadura de pernos por resistencia · Fabricado en China</div>
+    <div class="chip-row">${['2×350 kVA','Ø76–219 mm','< 4 seg/ciclo','PLC Delta','ABB · SEMIKRON','≤ ±0.3 mm'].map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+  </div>
+  <div class="card"><div class="card-title">🏭 Comparativo de Proveedores</div>
+    <div style="overflow-x:auto"><table class="specs-table"><thead><tr><th class="specs-th">Especificación</th><th class="specs-th" style="color:#1d4ed8">NANTONG ZHENHUAN</th><th class="specs-th" style="color:#15803d">NANJING BANGWIN</th></tr></thead><tbody>${suppRows}</tbody></table></div>
+  </div>
+  <div class="card"><div class="card-title">📋 Especificaciones Técnicas</div>
+    <div style="overflow-x:auto"><table class="specs-table"><thead><tr><th class="specs-th">Parámetro</th><th class="specs-th">Valor</th></tr></thead><tbody>${specRows}</tbody></table></div>
+  </div>
+  <div class="card"><div class="card-title">💰 Inversión Inicial Estimada</div>
+    <div class="invest-grid">
+      ${invCards}
+      <div class="invest-card" style="background:#1e293b;border-left:4px solid #f59e0b">
+        <div class="invest-lbl" style="color:#94a3b8">TOTAL ESTIMADO</div>
+        <div style="font-size:20px;font-weight:800;color:#f59e0b">$720K – $1.45M</div>
+        <div class="invest-cur">MXN</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div><div class="card-title" style="margin-bottom:2px">🎬 Videos y Documentación de la Máquina</div>
+        <div style="font-size:12px;color:#94a3b8">Sube los videos del Canton Fair, fotos o documentos técnicos</div></div>
+      <button class="btn" onclick="document.getElementById('mi').click()">+ Subir Archivo</button>
+    </div>
+    ${media}
+    <input type="file" id="mi" multiple accept="video/*,image/*,.pdf" style="display:none" onchange="handleMedia(event)">
+  </div>`;
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function mDetail(t){
+  const od=isOD(t),sn=isSN(t),dd=diff(t.dueDate);
+  const ai=t.assignees.map(id=>{const p=getP(id);return p?`<div class="asgn-item" style="border-color:${p.color}28">${avt(id,26)}<div><div class="asgn-name">${h(p.name)}</div><div class="asgn-email">${h(p.email||'')}</div></div></div>`:''}).join('');
+  const nb=(od||sn)?`<button class="btn" onclick="sendEmail(${t.id},'${od?'overdue':'soon'}')">📧 Notificar</button>`:'';
+  return `<div class="modal-overlay" onclick="closeM()">
+    <div class="modal-box" style="max-width:520px;width:100%" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+        <div style="flex:1;padding-right:12px">
+          <div style="font-size:16px;font-weight:700;color:#1e293b;line-height:1.4;margin-bottom:8px">${h(t.title)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:11px;padding:2px 9px;border-radius:12px;background:${PHASE_CLR[t.phase]}18;color:${PHASE_CLR[t.phase]};font-weight:700">${t.phase}</span>${badge(t.status)}</div>
+        </div>
+        <button onclick="closeM()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8">✕</button>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-box"><div class="detail-lbl">FECHA LÍMITE</div>
+          <div class="detail-val" style="color:${od?'#dc2626':'#1e293b'}">${fmt(t.dueDate)}</div>
+          ${od?`<div style="font-size:11px;color:#dc2626;margin-top:2px">⚠️ ${Math.abs(dd)} días vencida</div>`:''}
+          ${sn?`<div style="font-size:11px;color:#b45309;margin-top:2px">⏰ ${dd} días restantes</div>`:''}
+        </div>
+        <div class="detail-box"><div class="detail-lbl">PRIORIDAD</div>
+          <div class="detail-val" style="color:${t.priority==='high'?'#dc2626':t.priority==='medium'?'#f59e0b':'#15803d'};display:flex;align-items:center">
+            ${pdot(t.priority)}${t.priority==='high'?'Alta':t.priority==='medium'?'Media':'Baja'}
+          </div>
+        </div>
+      </div>
+      ${t.notes?`<div class="notes-box"><div class="notes-lbl">NOTAS</div><div class="notes-txt">${h(t.notes)}</div></div>`:''}
+      <div style="margin-bottom:16px">
+        <div style="font-size:10px;color:#94a3b8;font-weight:700;margin-bottom:8px">ASIGNADOS</div>
+        <div class="asgn-list">${ai}</div>
+      </div>
+      <div class="detail-actions">
+        <select class="status-sel" onchange="updStatus(${t.id},this.value)">
+          ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${t.status===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+        ${nb}
+      </div>
+    </div>
+  </div>`;
+}
+
+function mAddTask(){
+  const chips=people.map(p=>{
+    const on=S.newTask.assignees.includes(p.id);
+    return `<div class="ach-chip" style="${on?`background:${p.color};color:#fff;border-color:${p.color}`:''}" onclick="togAsgn(${p.id})">
+      <div style="width:18px;height:18px;border-radius:50%;background:${on?'rgba(255,255,255,.3)':p.color};display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700">${p.name[0]}</div>
+      ${h(p.name.split(' ')[0])}
+    </div>`;
+  }).join('');
+  return `<div class="modal-overlay" onclick="closeM()">
+    <div class="modal-box" style="max-width:540px;width:100%" onclick="event.stopPropagation()">
+      <div class="modal-title">+ Nueva Actividad</div>
+      <div class="form-grp"><label class="form-lbl">Título *</label><input class="form-inp" id="nt-t" placeholder="Descripción de la actividad…" value="${h(S.newTask.title)}" oninput="S.newTask.title=this.value"></div>
+      <div class="form-grp"><label class="form-lbl">Fase *</label>
+        <select class="form-inp" onchange="S.newTask.phase=this.value">
+          ${PHASES.map(ph=>`<option value="${h(ph)}" ${S.newTask.phase===ph?'selected':''}>${ph}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-grp"><label class="form-lbl">Fecha límite *</label><input type="date" class="form-inp" value="${S.newTask.dueDate}" onchange="S.newTask.dueDate=this.value"></div>
+      <div class="form-grp"><label class="form-lbl">Prioridad</label>
+        <select class="form-inp" onchange="S.newTask.priority=this.value">
+          <option value="high" ${S.newTask.priority==='high'?'selected':''}>🔴 Alta</option>
+          <option value="medium" ${S.newTask.priority==='medium'?'selected':''}>🟡 Media</option>
+          <option value="low" ${S.newTask.priority==='low'?'selected':''}>🟢 Baja</option>
+        </select>
+      </div>
+      <div class="form-grp"><label class="form-lbl">Estado</label>
+        <select class="form-inp" onchange="S.newTask.status=this.value">
+          ${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${S.newTask.status===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-grp"><label class="form-lbl">Notas (opcional)</label><textarea class="form-inp" rows="3" style="resize:vertical" oninput="S.newTask.notes=this.value">${h(S.newTask.notes)}</textarea></div>
+      <div class="form-grp"><label class="form-lbl">Asignados</label><div class="ach-chips">${chips}</div></div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeM()">Cancelar</button>
+        <button class="btn" onclick="doAddTask()">Agregar Actividad</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function mAddPerson(){
+  const swatches=P_COLORS.map(c=>`<div class="color-sw ${S.newPerson.color===c?'active':''}" style="background:${c}" onclick="S.newPerson.color='${c}';renderM()"></div>`).join('');
+  return `<div class="modal-overlay" onclick="closeM()">
+    <div class="modal-box" style="max-width:420px;width:100%" onclick="event.stopPropagation()">
+      <div class="modal-title">+ Agregar Persona</div>
+      <div class="form-grp"><label class="form-lbl">Nombre *</label><input class="form-inp" placeholder="Nombre completo" value="${h(S.newPerson.name)}" oninput="S.newPerson.name=this.value"></div>
+      <div class="form-grp"><label class="form-lbl">Rol / Cargo</label><input class="form-inp" placeholder="Director Técnico…" value="${h(S.newPerson.role)}" oninput="S.newPerson.role=this.value"></div>
+      <div class="form-grp"><label class="form-lbl">Correo electrónico</label><input type="email" class="form-inp" placeholder="correo@empresa.com" value="${h(S.newPerson.email)}" oninput="S.newPerson.email=this.value"></div>
+      <div class="form-grp"><label class="form-lbl">Teléfono</label><input type="tel" class="form-inp" placeholder="+52 81 1234 5678" value="${h(S.newPerson.phone)}" oninput="S.newPerson.phone=this.value"></div>
+      <div class="form-grp"><label class="form-lbl">Color</label><div class="color-picker">${swatches}</div></div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeM()">Cancelar</button>
+        <button class="btn" onclick="doAddPerson()">Agregar</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── MAIN RENDER ─────────────────────────────────────────────────────────────
+function render(){
+  const p=pct();
+  document.getElementById('pct-dot').style.background=p>=75?'#15803d':p>=40?'#f59e0b':'#dc2626';
+  document.getElementById('pct-val').textContent=p+'%';
+  const tabs=[{id:'dashboard',l:'Dashboard',i:'📊'},{id:'tasks',l:'Actividades',i:'📋'},{id:'calendar',l:'Calendario',i:'📅'},{id:'team',l:'Equipo',i:'👥'},{id:'docs',l:'Documentación',i:'📁'},{id:'novedades',l:'Novedades',i:'📬'}];
+  document.getElementById('nav').innerHTML=tabs.map(t=>`<button class="tab-btn ${S.tab===t.id?'active':''}" onclick="setTab('${t.id}')">${t.i} ${t.l}${t.id==='novedades'?'<span class="tab-badge">3</span>':''}</button>`).join('');
+  const fns={dashboard:rDashboard,tasks:rTasks,calendar:rCalendar,team:rTeam,docs:rDocs,novedades:rNovedades};
+  document.getElementById('content').innerHTML=(fns[S.tab]||rDashboard)();
+  renderM();
+}
+function renderM(){
+  let html='';
+  if(S.taskDetail) html=mDetail(S.taskDetail);
+  else if(S.showAddTask) html=mAddTask();
+  else if(S.showAddPerson) html=mAddPerson();
+  document.getElementById('modal-root').innerHTML=html;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function setTab(t){S.tab=t;render();}
+function setF(k,v){S.filter[k]=v;render();}
+function clearF(){S.filter={person:'',phase:'',status:''};render();}
+function openTask(id){S.taskDetail=tasks.find(t=>t.id===id);renderM();}
+function closeM(){S.taskDetail=null;S.showAddTask=false;S.showAddPerson=false;renderM();}
+function updStatus(id,status){tasks=tasks.map(t=>t.id===id?{...t,status}:t);S.taskDetail=tasks.find(t=>t.id===id);render();}
+function openAddTask(){S.showAddTask=true;S.newTask={title:'',phase:PHASES[0],assignees:[],dueDate:'',status:'todo',priority:'medium',notes:''};renderM();}
+function openAddPerson(){S.showAddPerson=true;S.newPerson={name:'',role:'',email:'',phone:'',color:P_COLORS[people.length%P_COLORS.length]};renderM();}
+function togAsgn(id){const a=S.newTask.assignees;S.newTask.assignees=a.includes(id)?a.filter(x=>x!==id):[...a,id];renderM();}
+function doAddTask(){
+  if(!S.newTask.title.trim()||!S.newTask.dueDate){alert('Título y fecha son requeridos.');return;}
+  tasks.push({...S.newTask,id:S.nextId++});
+  S.showAddTask=false;S.newTask={title:'',phase:PHASES[0],assignees:[],dueDate:'',status:'todo',priority:'medium',notes:''};
+  render();
+}
+function doAddPerson(){
+  if(!S.newPerson.name.trim()){alert('El nombre es requerido.');return;}
+  people.push({...S.newPerson,id:S.nextId++});
+  S.showAddPerson=false;render();
+}
+function selDay(day){S.calDay=S.calDay===day?null:day;render();}
+function calPrev(){if(S.calMonth===0){S.calMonth=11;S.calYear--;}else S.calMonth--;S.calDay=null;render();}
+function calNext(){if(S.calMonth===11){S.calMonth=0;S.calYear++;}else S.calMonth++;S.calDay=null;render();}
+function sendEmail(id,type){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  const asgn=people.filter(p=>t.assignees.includes(p.id));
+  const emails=asgn.map(p=>p.email).filter(Boolean).join(',');
+  if(!emails){alert('Sin correos configurados.');return;}
+  const subj=type==='overdue'?`⚠️ Tarea Vencida: ${t.title}`:`🔔 Recordatorio: ${t.title}`;
+  const body=`Hola equipo,\n\nTarea del Proyecto Tubos Pernados:\n\n📌 ${t.title}\n📁 Fase: ${t.phase}\n📅 Fecha límite: ${fmt(t.dueDate)}\n👤 Asignados: ${asgn.map(p=>p.name).join(', ')}\n\n${type==='overdue'?'🚨 Esta tarea está VENCIDA. Favor de actualizar el estado.':'⏰ Esta tarea vence pronto. Por favor asegúrense de completarla a tiempo.'}\n\n— Proyecto Tubos Pernados`;
+  window.open(`mailto:${emails}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`);
+}
+function notifyPerson(pid){tasks.filter(t=>t.assignees.includes(pid)&&isOD(t)).forEach(t=>sendEmail(t.id,'overdue'));}
+function sendDigest(){
+  const emails=people.map(p=>p.email).filter(Boolean).join(',');
+  const we=new Date(TODAY);we.setDate(we.getDate()+7);
+  const wt=tasks.filter(t=>{if(t.status==='done')return false;const d=new Date(t.dueDate);return d>=TODAY&&d<=we;});
+  const od=ODtasks();
+  const ol=od.map(t=>`  • [VENCIDA] ${t.title} — ${fmt(t.dueDate)}`).join('\n')||'  Ninguna 🎉';
+  const wl=wt.map(t=>`  • ${t.title} — ${fmt(t.dueDate)}`).join('\n')||'  Ninguna';
+  const p=pct(),done=tasks.filter(t=>t.status==='done').length;
+  const body=`Equipo,\n\nResumen de actividades de la semana:\n\n🚨 TAREAS VENCIDAS:\n${ol}\n\n📅 ESTA SEMANA (próximos 7 días):\n${wl}\n\n✅ Progreso: ${p}% (${done}/${tasks.length} tareas)\n\n¡Mucho ánimo!\n— Proyecto Tubos Pernados`;
+  window.open(`mailto:${emails}?subject=${encodeURIComponent('📋 Resumen Semanal – Tubos Pernados')}&body=${encodeURIComponent(body)}`);
+}
+function handleMedia(e){
+  Array.from(e.target.files).forEach(f=>{const url=URL.createObjectURL(f);S.mediaFiles.push({id:Date.now()+Math.random(),name:f.name,url,type:f.type});});
+  e.target.value='';render();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
